@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+    configure)
+        /usr/libexec/offgrid/protection-admin configure
+        ;;
+    abort-remove|abort-deconfigure)
+        /usr/libexec/offgrid/protection-admin abort-removal
+        ;;
+    abort-upgrade) ;;
+    *) echo 'OFFGRID: unsupported postinst invocation.' >&2; exit 1 ;;
+esac

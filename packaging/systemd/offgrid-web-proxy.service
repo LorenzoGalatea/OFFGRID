@@ -1,0 +1,25 @@
+[Unit]
+StartLimitIntervalSec=0
+Description=OFFGRID managed browser filter (no TLS interception)
+Requires=offgrid-web-proxy.socket
+After=offgrid-web-proxy.socket network.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/libexec/offgrid-web-proxy --socket-activated
+User=root
+Group=root
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+Restart=always
+RestartSec=20ms
+UMask=0077

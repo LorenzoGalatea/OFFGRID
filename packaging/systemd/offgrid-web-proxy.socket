@@ -1,0 +1,10 @@
+[Unit]
+Description=OFFGRID managed browser filter socket
+
+[Socket]
+ListenStream=127.0.0.1:38181
+NoDelay=true
+Service=offgrid-web-proxy.service
+
+[Install]
+WantedBy=sockets.target

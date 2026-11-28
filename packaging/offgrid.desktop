@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=OFFGRID
+Comment=Voluntary usage limits and protected removal
+Exec=/usr/libexec/offgrid/integrity-os
+TryExec=/usr/libexec/offgrid/integrity-os
+Icon=offgrid
+Terminal=false
+Categories=Utility;
+StartupNotify=true

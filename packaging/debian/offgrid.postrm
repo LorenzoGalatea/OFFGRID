@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+    remove)
+        # This copy was durably prepared outside the package payload.
+        /usr/bin/python3 -I /var/lib/offgrid/removal/finalizer.py finish
+        ;;
+    purge)
+        # Purge deliberately retains user policy, encrypted vault and recovery
+        # journals. Data erasure is a separate explicit operation.
+        ;;
+    upgrade|failed-upgrade|abort-install|abort-upgrade|disappear) ;;
+    *) echo 'OFFGRID: unsupported postrm invocation.' >&2; exit 1 ;;
+esac

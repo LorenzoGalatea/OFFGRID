@@ -1,0 +1,9 @@
+# Installed only with the explicitly enrolled protection package.
+[Unit]
+Description=OFFGRID protected limits and removal authority
+Requires=session-perimissions.service offgrid-lifecycle.service offgrid-web-proxy.socket offgrid-web-proxy.service
+After=session-perimissions.service offgrid-lifecycle.service offgrid-web-proxy.socket offgrid-web-proxy.service
+RefuseManualStop=yes
+
+[Install]
+WantedBy=multi-user.target

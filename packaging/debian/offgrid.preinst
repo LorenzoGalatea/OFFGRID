@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+    install|upgrade)
+        # Fixed-path read-only checks. No files from the new package are needed.
+        /usr/bin/python3 -I - <<'PY'
+import json, os, stat
+from pathlib import Path
+for path in ('/etc/offgrid/session.json', '/var/lib/offgrid/session/state.json'):
+    for ancestor in Path(path).parents:
+        m = ancestor.lstat()
+        if not stat.S_ISDIR(m.st_mode) or m.st_uid != 0 or m.st_mode & 0o022:
+            raise SystemExit('OFFGRID: unsafe installation ancestor')
+    m = Path(path).lstat()
+    if not stat.S_ISREG(m.st_mode) or m.st_uid != 0 or m.st_mode & 0o077 or m.st_nlink != 1:
+        raise SystemExit('OFFGRID: existing private system state required; removal protection is chosen later in Settings')
+# The optional file guard needs its own update coordinator; never overwrite it.
+for line in Path('/proc/self/mountinfo').read_text().splitlines():
+    if line.split()[4] == '/usr/libexec/offgrid':
+        raise SystemExit('OFFGRID: release the optional file guard through reviewed administrator recovery before upgrading')
+s = json.loads(Path('/etc/offgrid/session.json').read_text())
+if type(s.get('desktop_uid')) is not int or s['desktop_uid']<=0:
+    raise SystemExit('OFFGRID: invalid desktop UID')
+
+PY
+        ;;
+    abort-upgrade) ;;
+    *) echo 'OFFGRID: unsupported preinst invocation.' >&2; exit 1 ;;
+esac

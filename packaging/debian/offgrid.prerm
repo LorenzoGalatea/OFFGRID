@@ -1,0 +1,22 @@
+#!/bin/sh
+set -eu
+case "${1-}" in
+    remove|deconfigure)
+        /usr/libexec/offgrid/removal-coordinator prepare-if-unprotected
+        /usr/libexec/offgrid/package-removal-gate
+        # Active protection requires prior explicit preparation. If the user
+        # never opted in, prerm prepares the same bounded owned-resource cleanup.
+        /usr/libexec/offgrid/removal-coordinator remove
+        ;;
+    upgrade)
+        /usr/libexec/offgrid/protection-admin check-upgrade
+        # No stop and no state reset. The new postinst restarts the backend
+        # through a bounded maintenance override after verifying enrollment.
+        ;;
+    failed-upgrade)
+        # dpkg runs this copy from the new control archive before unpacking
+        # its payload. The installed v7 helper requires a live socket.
+        /usr/bin/python3 -I "$(dirname -- "$0")/offgrid-upgrade-check" check-upgrade
+        ;;
+    *) echo 'OFFGRID: unsupported prerm invocation.' >&2; exit 1 ;;
+esac

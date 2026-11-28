@@ -1,0 +1,13 @@
+# User-reported domains retained independently of upstream refreshes.
+cin.lat
+ita.xmaster.com
+xmaster.com
+erome.com
+# Localized names are explicit: hosts does not inherit a parent-domain block.
+ita.xhamster.com
+it.xhamster.com
+it.pornhub.com
+it.xvideos.com
+it.xnxx.com
+it.youporn.com
+it.redtube.com

@@ -1,0 +1,24 @@
+# Candidate only: requires the reviewed OFFGRID installation and lifecycle service.
+# MUST share the system mount namespace. Do NOT add PrivateTmp, ProtectSystem,
+# ProtectHome or PrivateMounts: those hide the protection from desktop processes.
+[Unit]
+StartLimitIntervalSec=0
+Description=OFFGRID installation file guard
+Requires=offgrid-lifecycle.service
+After=offgrid-lifecycle.service local-fs.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/libexec/offgrid/offgrid-file-guard --run
+Restart=always
+RestartSec=20ms
+UMask=0077
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_SYS_ADMIN
+AmbientCapabilities=
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

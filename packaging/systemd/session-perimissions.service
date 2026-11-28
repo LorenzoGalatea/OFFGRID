@@ -1,0 +1,36 @@
+# Candidate only: requires reviewed migration and explicit installation approval.
+[Unit]
+Description=OFFGRID session permissions authority
+After=local-fs.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Group=root
+ExecStart=/usr/libexec/offgrid/session-perimissions --system
+Restart=always
+RestartSec=20ms
+UMask=0077
+RuntimeDirectory=offgrid
+RuntimeDirectoryMode=0755
+RuntimeDirectoryPreserve=yes
+StateDirectory=offgrid/session
+StateDirectoryMode=0700
+NoNewPrivileges=yes
+CapabilityBoundingSet=CAP_KILL CAP_DAC_READ_SEARCH CAP_SYS_PTRACE
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+ReadWritePaths=/var/lib/offgrid/session /run/offgrid
+LimitCORE=0
+
+[Install]
+WantedBy=multi-user.target
