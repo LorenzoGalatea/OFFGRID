@@ -13,7 +13,7 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_VERSION = "0.1.0+protection7.3"
+PACKAGE_VERSION = "0.1.0+protection7.4"
 FILES = {
     'target/debug/offgrid-removal-authorize': ('usr/libexec/offgrid/offgrid-removal-authorize', 0o755),
     'packaging/polkit/it.offgrid.removal.policy': ('usr/share/polkit-1/actions/it.offgrid.removal.policy', 0o644),
@@ -26,6 +26,8 @@ FILES = {
     'frontend/src-tauri/target/debug/integrity-os': ('usr/libexec/offgrid/integrity-os', 0o755),
     'packaging/removal-coordinator.py': ('usr/libexec/offgrid/removal-coordinator', 0o755),
     'packaging/protection-admin.py': ('usr/libexec/offgrid/protection-admin', 0o755),
+    'packaging/dpkg-upgrade-guard.py': ('usr/libexec/offgrid/dpkg-upgrade-guard', 0o755),
+    'packaging/debian/90offgrid-upgrade-guard': ('etc/dpkg/dpkg.cfg.d/90offgrid-upgrade-guard', 0o644),
     'packaging/package-removal-gate.py': ('usr/libexec/offgrid/package-removal-gate', 0o755),
     'packaging/web-protection.py': ('usr/libexec/offgrid/web-cleanup-library.py', 0o644),
     'packaging/web-proxy.py': ('usr/local/libexec/offgrid-web-proxy', 0o755),

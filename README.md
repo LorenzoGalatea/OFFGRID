@@ -12,6 +12,19 @@ di nuovo prima di aprire OFFGRID.
 
 ## Aggiornare un'installazione esistente
 
+Il pacchetto `offgrid_0.1.0+protection7.4_amd64.deb` introduce il blocco
+degli aggiornamenti quando **Protected installation removal** è attivo.
+Il blocco vale per gli aggiornamenti, le reinstallazioni dirette e i
+downgrade del pacchetto OFFGRID tramite `dpkg` o APT. Per passare a un'altra
+versione con la protezione attiva, completa la rimozione protetta dalle
+impostazioni e reinstalla il pacchetto. Rimane disponibile la procedura di
+recupero amministrativo. Un amministratore con accesso root completo può
+modificare la configurazione di sistema.
+
+Il blocco entra in vigore dopo l'installazione della versione 7.4.
+Se parti dalla 7.3, puoi usare la stessa procedura qui sotto con il pacchetto
+della 7.4 per installare il controllo e conservare lo stato della protezione.
+
 1. Fai uno snapshot della VM e chiudi la finestra di OFFGRID.
 2. Apri un terminale nella cartella in cui hai scaricato il kit per la tua
    versione di Ubuntu.

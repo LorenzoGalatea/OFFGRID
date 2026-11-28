@@ -138,7 +138,11 @@ def check_upgrade(m, c):
     _, database = saved_lifecycle(c, config)
     if completed_removal(m, c, database) is not None:
         return
-    state = m.authority({'action': 'coordinator_state'})
+    # The authority commits this flag before acknowledging activation.
+    # Old lifecycle databases without the flag are protected by default.
+    if database.get('protection_enabled', True) is not False:
+        raise ValueError('OFFGRID updates are blocked while Protected installation removal is active. Complete the protected removal before reinstalling.')
+    state = database['lifecycle']
     if state['phase'] not in UPGRADE_PHASES or state['transaction'] is not None:
         raise ValueError('A removal transaction is in progress')
 

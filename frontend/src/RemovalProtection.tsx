@@ -48,13 +48,13 @@ export default function RemovalProtection(){
  const enabled=state?.protection_enabled??(state?.phase!=='unprotected');
  const hasCountdown=ready&&enabled&&!!state.request_id&&['waiting','eligible','authorized'].includes(state.phase);
  return <section className="panel"><h2>Protected installation removal</h2>
-  <p>{statusError?'Removal protection status is unavailable. Do not assume that protection is inactive.':!state?'Checking removal protection status…':!state.installed?'The system removal component is not installed. Install the updated OFFGRID package to use this setting.':!ready?'The removal component is unavailable or its deployment is incomplete. Refresh the status or install the updated package.':enabled?'Delayed removal protection is active. Requests are controlled by the system authority.':'Delayed removal is off. You can uninstall immediately, or enable a delay below.'}</p>
+  <p>{statusError?'Removal protection status is unavailable. Do not assume that protection is inactive.':!state?'Checking removal protection status…':!state.installed?'The system removal component is not installed. Install the updated OFFGRID package to use this setting.':!ready?'The removal component is unavailable or its deployment is incomplete. Refresh the status or install the updated package.':enabled?'Delayed removal protection is active. Updates require completing the protected removal first.':'Delayed removal is off. You can update or uninstall immediately, or enable a delay below.'}</p>
   {state&&<p>Status: {state.phase}{hasCountdown?` · Remaining: ${formatDuration(state.remaining_seconds)}`:''}</p>}
   {state?.message&&state.phase!=='unprotected'&&<p className="help-copy">{state.message}</p>}
   {error&&<p role="alert">{error}</p>}
   {ready&&!enabled&&state.phase==='unprotected'&&<div>
    <DelayInput label="Removal delay" value={delay} disabled={busy} onChange={setDelay}/>
-   <label className="toggle-label"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>I choose to require this delay before uninstalling OFFGRID.</label>
+   <label className="toggle-label"><input type="checkbox" checked={consent} disabled={busy} onChange={e=>setConsent(e.target.checked)}/>I choose to require this delay before uninstalling OFFGRID and to block updates while protection is active.</label>
    <p className="help-copy">Restarting restores the full chosen delay. Powered-off time does not count; suspend counts. Administrator recovery remains available.</p>
    <p className="help-copy" id="removal-activation-help">{!consent||delay===null?'Choose a duration from 1 minute to 24 hours and tick the consent box to enable protection.':'Administrator authentication will be requested when you enable protection.'}</p>
    <button className="button" aria-describedby="removal-activation-help" disabled={busy||!consent||delay===null||delay<1||delay>1440} onClick={()=>{if(delay!==null)void request('activate_protection',undefined,{delay_minutes:delay,consent});}}>{busy?'Enabling protection…':'Enable delayed removal protection'}</button>

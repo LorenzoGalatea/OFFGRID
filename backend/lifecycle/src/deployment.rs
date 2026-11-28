@@ -116,6 +116,7 @@ fn verify_with(
             || !(path.starts_with("/usr/libexec/offgrid/")
                 || path.starts_with("/usr/lib/systemd/system/")
                 || path.starts_with("/usr/share/polkit-1/")
+                || path == "/etc/dpkg/dpkg.cfg.d/90offgrid-upgrade-guard"
                 || path == "/usr/share/applications/offgrid.desktop"
                 || path == "/usr/share/icons/hicolor/256x256/apps/offgrid.png"
                 || [

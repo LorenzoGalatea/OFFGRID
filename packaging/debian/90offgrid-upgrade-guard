@@ -1,0 +1,2 @@
+# Check OFFGRID archives before dpkg runs any incoming maintainer script.
+pre-invoke=exec /usr/libexec/offgrid/dpkg-upgrade-guard
