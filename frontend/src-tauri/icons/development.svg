@@ -1,0 +1,5 @@
+<!-- Development monogram; the requested mascot is a separate pending asset. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="52" fill="#111"/>
+  <path d="M174 91A64 64 0 1 0 185 151V125H132V147H161V154A40 40 0 1 1 158 108Z" fill="#fff"/>
+</svg>
