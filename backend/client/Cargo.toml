@@ -1,0 +1,10 @@
+[package]
+name = "offgrid-client"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+offgrid-core = { path = "../core" }
+serde_json.workspace = true
+serde.workspace = true
+libc = "0.2"

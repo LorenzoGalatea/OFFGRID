@@ -1,0 +1,19 @@
+[package]
+name = "session-perimissions"
+version.workspace = true
+edition.workspace = true
+
+default-run = "session-perimissions"
+
+[dependencies]
+offgrid-client = { path = "../client" }
+offgrid-core = { path = "../core" }
+offgrid-linux = { path = "../../linux/adapter" }
+serde.workspace = true
+serde_json.workspace = true
+fs2 = "0.4"
+libc = "0.2"
+
+offgrid-foreground = { path = "../../linux/foreground" }
+chrono = { version = "0.4.45", default-features = false, features = ["std"] }
+chrono-tz = { version = "0.10.4", default-features = false, features = ["std"] }

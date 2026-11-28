@@ -1,0 +1,10 @@
+[package]
+name = "offgrid-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+chrono-tz = { version = "0.10.4", default-features = false, features = ["std"] }
+serde.workspace = true
+serde_json.workspace = true

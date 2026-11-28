@@ -1,0 +1,12 @@
+[package]
+name = "offgrid-lifecycle"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+offgrid-core = { path = "../core" }
+serde.workspace = true
+serde_json.workspace = true
+libc = "0.2"
+fs2 = "0.4"
+sha2 = "0.10.9"
