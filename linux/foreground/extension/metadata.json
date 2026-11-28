@@ -1,0 +1,8 @@
+{
+  "uuid": "offgrid-foreground@offgrid.local",
+  "name": "OFFGRID Foreground Observer",
+  "description": "Provides only the focused process identity to OFFGRID. No window titles, keystrokes or browsing history are collected.",
+  "shell-version": ["42"],
+  "session-modes": ["user", "unlock-dialog"],
+  "version": 1
+}
