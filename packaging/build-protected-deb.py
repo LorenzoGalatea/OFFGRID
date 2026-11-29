@@ -89,7 +89,7 @@ def build(destination, uid, root=ROOT, third_party_notices=None):
         manifest.chmod(0o644)
         doc = tree / 'usr/share/doc/offgrid'
         doc.mkdir(parents=True)
-        for source, name in (('LICENSE', 'LICENSE'), ('LICENSE-APACHE-2.0', 'LICENSE-APACHE-2.0'), ('NOTICE', 'copyright')):
+        for source, name in (('LICENSE', 'LICENSE'), ('NOTICE', 'copyright')):
             output = doc / name
             shutil.copyfile(root / source, output)
             output.chmod(0o644)

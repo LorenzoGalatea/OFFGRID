@@ -71,4 +71,4 @@ If your release includes a GNOME observer update, follow the extension steps in 
 
 ## License
 
-New OFFGRID-owned changes from version 7.4.1 onward are source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Material already released under Apache 2.0 keeps those terms. [Licensing notice](NOTICE)
+OFFGRID is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). [Licensing notice](NOTICE)

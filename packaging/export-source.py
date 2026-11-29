@@ -12,7 +12,7 @@ import tarfile
 ROOT = Path(__file__).resolve().parents[1]
 TREES = ('backend', 'frontend', 'linux', 'packaging', 'qa', 'security', 'docs', '.github')
 ROOT_FILES = ('Cargo.toml', 'Cargo.lock', 'rust-toolchain.toml', 'README.md', 'AGENTS.md', '.gitignore',
-              'LICENSE', 'LICENSE-APACHE-2.0', 'NOTICE', 'LICENSE.md', 'LICENSE.txt', 'COPYING')
+              'LICENSE', 'NOTICE', 'LICENSE.md', 'LICENSE.txt', 'COPYING')
 EXCLUDED = {'target', 'node_modules', 'dist', '__pycache__', 'coverage', 'gen'}
 
 

@@ -26,7 +26,7 @@ def source_archive(root, output):
     excluded={'target','node_modules','dist','__pycache__','gen','coverage'}
     files=[]
     for name in ('Cargo.toml','Cargo.lock','rust-toolchain.toml','README.md','LICENSE',
-                 'LICENSE-APACHE-2.0','NOTICE','docs/vm-kit.md','qa/vm-kit-acceptance.md'):
+                 'NOTICE','docs/vm-kit.md','qa/vm-kit-acceptance.md'):
         files.append(root/name)
     # These QA sources are referenced by Rust include_str! in the bundled examples.
     for name in ('qa/desktop-smoke.js','qa/removal-ui-smoke.js','qa/run-desktop-smoke.sh'):
@@ -111,7 +111,6 @@ def build(destination, profiles_root=None):
         '.tools/adult-list/LICENSE':'data/LICENSE',
         '.tools/adult-list/source.json':'data/source.json',
         'LICENSE':'LICENSE',
-        'LICENSE-APACHE-2.0':'LICENSE-APACHE-2.0',
         'NOTICE':'NOTICE',
         'docs/vm-kit.md':'README.md',
         'qa/vm-kit-acceptance.md':'ACCEPTANCE.md',
