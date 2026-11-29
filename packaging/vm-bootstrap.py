@@ -1,5 +1,5 @@
 #!/usr/bin/python3 -I
-"""Explicit first installation in an Ubuntu Desktop 22.04/24.04/26.04/26.10 amd64 VM.
+"""First installation on supported Ubuntu Desktop amd64 systems.
 
 Never invoked during build/tests. Filesystem helpers accept isolated test roots;
 production CLI has no alternate system root or caller-selected system paths.
@@ -24,15 +24,13 @@ def encode(value):
     return (json.dumps(value,sort_keys=True,indent=2)+'\n').encode()
 
 
-def platform_check(os_release, arch, virtualization, shell_version):
+def platform_check(os_release, arch, shell_version):
     release=os_release.get('VERSION_ID')
     if os_release.get('ID')!='ubuntu' or release not in PROFILES or arch!='amd64':
         raise ValueError('This kit supports Ubuntu Desktop 22.04, 24.04, 26.04 and 26.10 on Intel/AMD 64-bit. Detected: '+str(release)+' '+str(arch))
     import re
     match=re.search(r'GNOME Shell (\d+)(?:[.\s]|$)',shell_version)
     expected=PROFILES[release]['gnome_major']
-    if virtualization in ('none','',None):
-        raise ValueError('Use a disposable virtual machine. Installation on the host is refused.')
     if not match or int(match.group(1))!=expected:
         raise ValueError(f'Ubuntu {release} needs its included GNOME {expected} adapter; detected: {shell_version}')
     return release
@@ -42,17 +40,20 @@ def detect_platform():
     import shlex
     release=dict(line.split('=',1) for line in Path('/etc/os-release').read_text().splitlines() if '=' in line)
     release={k:shlex.split(v)[0] for k,v in release.items()}
-    result=subprocess.run(['/usr/bin/systemd-detect-virt','--vm'],capture_output=True,text=True,timeout=5)
-    virt=result.stdout.strip() if result.returncode==0 else 'none'
-    return platform_check(release,run(['/usr/bin/dpkg','--print-architecture'],capture=True).strip(),virt,run(['/usr/bin/gnome-shell','--version'],capture=True).strip())
+    arch = run(['/usr/bin/dpkg', '--print-architecture'], capture=True).strip()
+    shell_version = run(['/usr/bin/gnome-shell', '--version'], capture=True).strip()
+    detected = platform_check(release, arch, shell_version)
+    run(['/usr/bin/systemctl', 'show', '--property=Version', '--value'], capture=True)
+    return detected
 
 
 def select_profile(manifest, release):
     if manifest.get('format_version')==1:
         if release!='22.04':raise ValueError('This is the old Ubuntu 22.04-only archive. Extract the new multi-release kit in a different folder.')
-        return dict(repo='repo',runtime=RUNTIME,dependencies=manifest['dependencies'])
+        return dict(PROFILES[release],repo='repo',dependencies=manifest['dependencies'])
     profile=manifest.get('platforms',{}).get(release)
-    if not profile or profile.get('codename')!=PROFILES[release]['codename'] or profile.get('runtime')!=PROFILES[release]['runtime'] or profile.get('repo')!='repo/'+release:
+    repo = None if manifest.get('format_version') == 3 else 'repo/' + release
+    if not profile or profile.get('codename')!=PROFILES[release]['codename'] or profile.get('runtime')!=PROFILES[release]['runtime'] or profile.get('repo')!=repo:
         raise ValueError('No matching, verified dependency profile for Ubuntu '+release)
     return profile
 
@@ -113,8 +114,13 @@ def initialize(paths, uid, home, state, adult_files):
 
 def verify_bundle(bundle):
     manifest=json.loads((bundle/'manifest.json').read_text())
-    if (manifest.get('format_version'),manifest.get('target')) not in ((1,'ubuntu-22.04-amd64'),(2,'ubuntu-multi-amd64')):
-        raise ValueError('Invalid VM bundle manifest')
+    if (manifest.get('format_version'),manifest.get('target')) not in (
+        (1, 'ubuntu-22.04-amd64'), (2, 'ubuntu-multi-amd64'), (3, 'ubuntu-desktop-amd64')
+    ):
+        raise ValueError('Invalid OFFGRID installer manifest')
+    package = Path(manifest['app_package'])
+    if package.parent != Path('app') or package.suffix != '.deb' or manifest['app_package'] not in manifest['sha256']:
+        raise ValueError('The installer manifest must list the OFFGRID package and its checksum')
     for relative,expected in manifest['sha256'].items():
         path=bundle/relative
         if Path(relative).is_absolute() or '..' in Path(relative).parts or path.resolve()!=path.absolute() or not path.is_file():
@@ -174,6 +180,15 @@ def validate_dependency_plan(output, installed):
     return changes
 
 
+def ubuntu_sources(codename):
+    suites = (codename, codename + '-updates', codename + '-security')
+    return ''.join(
+        'deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] '
+        'https://archive.ubuntu.com/ubuntu ' + suite + ' main universe restricted multiverse\n'
+        for suite in suites
+    )
+
+
 def install_dependencies(stage, profile, package):
     raw=run(['/usr/bin/dpkg-query','-W','-f=${binary:Package}\t${Version}\t${Status}\n'],capture=True)
     installed=installed_versions(raw)
@@ -188,6 +203,10 @@ def install_dependencies(stage, profile, package):
                       '#clear APT::Update::Post-Invoke-Success;\n'
                       '#clear DPkg::Post-Invoke;\n')
     command=apt_args(stage)+['-c',str(config),'-o','Dir::Etc::preferences='+str(stage/'preserve-installed.pref'),'-o','Dir::Etc::preferencesparts='+str(stage/'empty-parts')]
+    repo = profile.get('repo')
+    local = 'deb [trusted=yes] file:' + str(stage / repo) + ' ./\n' if repo else ''
+    sources = stage / 'sources.list'
+    sources.write_text(local or ubuntu_sources(profile['codename']))
     run([*command,'update'])
     transaction=['--no-upgrade','--no-install-recommends','--no-remove','install',*targets,str(package)]
     def simulate():
@@ -195,18 +214,16 @@ def install_dependencies(stage, profile, package):
         (stage/'dependency-plan.log').write_text(result.stdout+'\n'+result.stderr)
         return result
     result=simulate()
-    if result.returncode:
+    if result.returncode and local:
         print(result.stdout+result.stderr)
         print('The local snapshot cannot supply matching missing dependencies without changing installed packages.')
         answer=input('Fetch matching packages from official Ubuntu repositories while keeping installed versions? [y/N]: ').strip().lower()
         if answer not in ('y','yes'):raise ValueError('Dependency installation cancelled; installed packages were not changed')
-        suite=profile['codename']
-        local='deb [trusted=yes] file:'+str(stage/profile['repo'])+' ./\n'
-        official=''.join('deb [signed-by=/usr/share/keyrings/ubuntu-archive-keyring.gpg] https://archive.ubuntu.com/ubuntu '+name+' main universe restricted multiverse\n' for name in (suite,suite+'-updates',suite+'-security'))
-        (stage/'sources.list').write_text(local+official)
+        sources.write_text(local + ubuntu_sources(profile['codename']))
         run([*command,'update'])
         result=simulate()
-    if result.returncode:raise ValueError('No dependency plan preserves this VM. See dependency-plan.log; no removal or OS upgrade was allowed')
+    if result.returncode:
+        raise ValueError('No dependency plan preserves the installed packages. See dependency-plan.log')
     changes=[name for name in validate_dependency_plan(result.stdout,installed) if name!='offgrid']
     print('Dependency plan: '+str(len(changes))+' new packages; installed package versions are preserved.')
     if changes:
@@ -221,24 +238,28 @@ def main():
     parser.add_argument('--install',action='store_true')
     parser.add_argument('--preflight',action='store_true')
     parser.add_argument('--uid',type=int)
-    parser.add_argument('--accept-disposable-vm',action='store_true')
+    parser.add_argument('--accept-install',action='store_true')
     args=parser.parse_args()
     bundle=Path(__file__).resolve().parent
     manifest=verify_bundle(bundle)
     if not args.install and not args.preflight:
         print(json.dumps(dict(target=manifest['target'],supported_releases=list(manifest.get('platforms',{'22.04':{}})),
-                              requires_sudo=True,requires_vm=True,protection_default="off",timer_chosen_in_settings=True,
+                              requires_sudo=True,requires_vm=False,requires_internet=manifest['format_version']==3,
+                              protection_default="off",timer_chosen_in_settings=True,
                               actions=['install only the detected release dependency profile','initialize new empty OFFGRID state',
                                        'install OFFGRID and five protected systemd units','add the desktop launcher']),indent=2))
         return
     release=detect_platform()
     profile=select_profile(manifest,release)
     if args.preflight and not args.install:
-        print(f"Detected Ubuntu {release} ({profile.get('codename','jammy')}), amd64, GNOME {PROFILES[release]['gnome_major']}, virtual machine.")
-        print(f"Using {len(profile['dependencies'])} local runtime packages for this release only. Installer language: English.")
+        print(f"Detected Ubuntu {release} ({profile['codename']}), amd64, GNOME {profile['gnome_major']}.")
+        if profile.get('repo'):
+            print(f"Using {len(profile['dependencies'])} local runtime packages for this release.")
+        else:
+            print('Missing dependencies will come from signed Ubuntu repositories for this release.')
         return
-    if os.geteuid()!=0 or not args.accept_disposable_vm:
-        raise ValueError('sudo and explicit consent for the disposable VM are required')
+    if os.geteuid()!=0 or not args.accept_install:
+        raise ValueError('Administrator access and explicit installation consent are required')
     account=pwd.getpwuid(args.uid or 0)
     if account.pw_uid==0 or (os.environ.get('SUDO_UID') and int(os.environ['SUDO_UID'])!=account.pw_uid):
         raise ValueError('Install for the desktop user who invoked sudo')
@@ -277,10 +298,9 @@ def main():
             target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(source,target)
             target.chmod(0o755 if relative in ('tools/offgrid-initial-state',) else 0o644)
-        verify_bundle(stage)
+    verify_bundle(stage)
     for name in ('lists/partial','cache/partial'):
         (stage/name).mkdir(parents=True,exist_ok=True)
-    (stage/'sources.list').write_text('deb [trusted=yes] file:'+str(stage/profile['repo'])+' ./\n')
     install_dependencies(stage,profile,stage/manifest['app_package'])
     zone=Path('/etc/timezone').read_text().strip() if Path('/etc/timezone').is_file() else 'Etc/UTC'
     state=json.loads(run([str(stage/'tools/offgrid-initial-state'),'--timezone',zone],capture=True))
@@ -291,11 +311,11 @@ def main():
     for unit in ('session-perimissions.service','offgrid-lifecycle.service','offgrid-web-proxy.socket','offgrid-web-proxy.service','offgrid-locks.target'):
         run(['/usr/bin/systemctl','is-active','--quiet',unit])
     (stage/'installation.json').write_bytes(encode(dict(phase='installed',uid=account.pw_uid,protection_enabled=False)))
-    print('Installation completed in the VM. Open OFFGRID from the menu as the desktop user.')
+    print('Installation completed. Open OFFGRID from the applications menu.')
 
 
 if __name__=='__main__':
     try: main()
     except (OSError,ValueError,KeyError,TypeError,subprocess.SubprocessError) as error:
-        print('OFFGRID VM: '+str(error)+'\nKeep installation.log. Do not delete state to retry. See the recovery guide.',file=sys.stderr)
+        print('OFFGRID: '+str(error)+'\nKeep installation.log. Do not delete state to retry. See the recovery guide.',file=sys.stderr)
         raise SystemExit(1)

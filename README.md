@@ -1,87 +1,75 @@
 # OFFGRID
 
-## 1. What is OFFGRID?
-
 <img src="frontend/public/offgrid-logo-v2.png" alt="OFFGRID logo" width="180">
 
-OFFGRID helps you set limits on your own computer use. Use it to spend less time on social media, limit distracting apps, and block websites such as adult or gambling sites.
+## What is OFFGRID?
 
-OFFGRID was built for people who want a simple way to manage several kinds of limits in one app. A system service keeps rules active when you close the app window. A delay gives you time to reconsider before switching off a rule.
+OFFGRID is an app and website blocker built for Ubuntu Desktop. Use it to spend less time on social media, block adult or gambling sites, and keep distracting apps out of the way while you work.
 
-## 2. How do I install it?
+OFFGRID is built for quick, everyday use. A local Rust service enforces your rules in the background, even when you close the window. Set daily app limits, schedule an evening break, and use Workstation to keep only the apps you need for a task. You can also filter websites and lock an encrypted password vault.
 
-OFFGRID 7.4 has offline test kits for Ubuntu Desktop on 64-bit Intel and AMD computers. Download your kit from [GitHub Releases](https://github.com/LorenzoGalatea/OFFGRID/releases). In the local release bundle, the same files are in `release-v7.4`. Choose the archive for your Ubuntu release and use it in a virtual machine with the GNOME desktop.
+Cold Turkey's desktop blocker targets Windows and macOS, AppBlock focuses on phones and browsers, and DigitalZen also supports Ubuntu. OFFGRID pairs a timed password vault with an optional Ubuntu package guard. That guard makes it harder to get around your limits through ordinary uninstall commands, updates, or even a same-version reinstall. [Cold Turkey](https://getcoldturkey.com/download/) · [AppBlock](https://appblock.app/) · [DigitalZen](https://www.digitalzen.app/platforms/)
 
-| Ubuntu Desktop | Archive |
-| --- | --- |
-| 22.04 LTS | `OFFGRID-VM-Ubuntu22-amd64-v7.4.tar.gz` |
-| 24.04 LTS | `OFFGRID-VM-Ubuntu24-amd64-v7.4.tar.gz` |
-| 26.04 LTS and 26.10 | `OFFGRID-VM-Ubuntu26-amd64-v7.4.tar.gz` |
+**The timer gives an impulse time to pass.** When you want to lift an active block, request an unlock and wait for the delay you chose. The rule stays active until you go back and confirm, even after the countdown ends. This gives you a chance to change your mind before the block is lifted.
 
-Take a VM snapshot before installing. Open a terminal in the download folder and run the following commands as your normal desktop user. This example uses the Ubuntu 22.04 kit. For Ubuntu 24 or 26, use its archive and extracted folder instead.
+## Install
+
+OFFGRID targets Ubuntu Desktop **26.10, 26.04 LTS, 24.04 LTS, and 22.04 LTS** with GNOME on 64-bit Intel and AMD computers.
+
+For a first installation, download **OFFGRID Ubuntu Desktop** and its `.sha256` file. Verify the archive, extract it, and run the installer as the desktop user. The same installer selects the correct dependencies for each supported Ubuntu release and uses signed Ubuntu repositories, so setup needs an internet connection. [Downloads](https://github.com/LorenzoGalatea/OFFGRID/releases)
 
 ```sh
-tar -xzf OFFGRID-VM-Ubuntu22-amd64-v7.4.tar.gz
-cd OFFGRID-VM-Ubuntu22-amd64-v7.4
-sha256sum -c SHA256SUMS && bash install.sh
+sha256sum -c OFFGRID-Ubuntu-Desktop-amd64-v7.4.1.tar.gz.sha256 &&
+  tar -xzf OFFGRID-Ubuntu-Desktop-amd64-v7.4.1.tar.gz &&
+  cd OFFGRID-Ubuntu-Desktop-amd64-v7.4.1 &&
+  bash install.sh
 ```
 
-Type **INSTALL** when asked, then enter your administrator password. The installer selects the packages and GNOME extension for your Ubuntu version. If prompted, sign out and back in before opening **OFFGRID** from the applications menu. The kit includes a setup guide in `README.html` and a VM test checklist in `ACCEPTANCE.md`.
+Type **INSTALL** when prompted and enter your administrator password. Sign out and back in if asked, then open **OFFGRID** from the applications menu.
 
-## 3. What are the main features?
+If OFFGRID is already installed on your computer, follow [Update or reinstall](#update-or-reinstall).
 
-- **Time & breaks** sets daily limits for selected apps and schedules an evening break. Daily limits count time when a supported app is in the foreground. Evening Break uses verified Internet time and needs a connection after each boot.
-- **Workstation** lets you choose which apps to allow while you focus. It blocks other recognised apps while it is active. Daily limits can still apply to the apps you allow.
-- **Web filter** blocks adult sites when you enable the adult list. Add your own domains to block gambling sites, social media, or other sites. OFFGRID also applies SafeSearch where supported. Restart your browser after applying the filter and check its coverage.
-- **Password handler** stores passwords in an encrypted vault. Use your Linux Login keyring or a separate master passphrase. When the vault is locked, request an unlock, wait for the chosen delay, and confirm before opening it.
-- **Settings** lets you turn on **Protected installation removal** and choose a delay from one minute to 24 hours. In 7.4, this setting also blocks package updates, reinstalls, and downgrades while it is active.
+## Main features
 
-## 4. How do I uninstall or update it?
+- **Time & breaks** sets daily limits for selected apps and schedules an evening break. Time counts while a supported app is in the foreground. Evening Break uses verified Internet time and needs a connection after each boot.
+- **Workstation** lets you pick the apps you need and blocks other recognised apps while you work. Daily limits can still apply to allowed apps.
+- **Web filter** can block adult sites from a built-in list. Add domains for gambling, social media, or other sites you want to avoid. SafeSearch is available where supported.
+- **Password handler** stores credentials in an encrypted vault. Use the Linux Login keyring or a separate master passphrase. To open a locked vault, wait for its unlock timer and confirm.
+- **Settings** lets you enable **Protected installation removal** and choose a delay from one minute to 24 hours. Since 7.4, this also blocks package upgrades, reinstalls, and downgrades while protection is active.
+
+## Uninstall or update
 
 ### Uninstall
 
-You can remove OFFGRID with APT when **Protected installation removal** is off.
+When **Protected installation removal** is off, run:
 
 ```sh
 sudo apt remove offgrid
 ```
 
-If it is on, open **Settings → Protected installation removal**. Select **Request removal**, wait for the countdown, then select **Confirm removal authorization**. Prepare and remove the package within the five-minute authorization window.
+When protection is on, go to **Settings → Protected installation removal** and select **Request removal**. Wait for the timer, then select **Confirm removal authorization**. Run these commands within the five-minute authorization window:
 
 ```sh
 sudo /usr/libexec/offgrid/removal-coordinator prepare && sudo apt remove offgrid
 ```
 
-Package removal keeps your policy and encrypted vault for a later reinstall.
+Removal keeps your saved rules and encrypted vault for a later reinstall.
 
 ### Update or reinstall
 
-Take a VM snapshot, close OFFGRID, and open a terminal in the extracted kit for your Ubuntu version. When protection is off, you can install the new package directly. You can also update directly from 7.3 to 7.4 with protection on. This first update installs the package guard and preserves your current removal protection.
+Close OFFGRID. Download the standalone `.deb` and its `.sha256` file to the same folder. Open a terminal in that folder. [Package downloads](https://github.com/LorenzoGalatea/OFFGRID/releases)
 
-Once 7.4 is installed, an active **Protected installation removal** setting requires you to complete the protected removal steps above before installing another version. After removal, use the `.deb` from the kit for the version you want. Use the same command below and replace the package filename if needed.
+You can install a package directly while removal protection is off. The first update **from 7.3** to a release with the package guard also works with protection on. It keeps your saved settings and protection state.
+
+When **7.4 or later** is installed and protection is active, complete the [protected removal](#uninstall) before updating, reinstalling, or downgrading. Then install the package for the version you want. For 7.4.1, run:
 
 ```sh
-sha256sum -c SHA256SUMS &&
-  sudo dpkg --install app/offgrid_0.1.0+protection7.4_amd64.deb &&
-  bash foreground/install-extension.sh --update
+sha256sum -c offgrid_0.1.0+protection7.4.1_amd64.deb.sha256 &&
+  sudo dpkg --install ./offgrid_0.1.0+protection7.4.1_amd64.deb
 ```
 
-Sign out and back in if the extension installer asks you to. If you use the web filter, select **Apply system filter** and fully restart your browser.
+If your release includes a GNOME observer update, follow the extension steps in its setup guide. If you use the web filter, select **Apply system filter** in OFFGRID and restart your browser.
 
-## 5. How do I test the update block?
+## License
 
-1. Install OFFGRID 7.4 in a disposable VM and take a snapshot. Keep the matching kit available.
-2. Open **Settings → Protected installation removal**. Choose a one-minute delay, tick the consent box, select **Enable delayed removal protection**, and authenticate. Check that the status says **protected**.
-3. Try to reinstall the package from a terminal in the extracted kit.
-
-   ```sh
-   sudo dpkg --install app/offgrid_0.1.0+protection7.4_amd64.deb
-   ```
-
-4. Check that the command fails with **OFFGRID updates are blocked while Protected installation removal is active**. Confirm that OFFGRID still opens and the status still says **protected**. Use the command below to check that 7.4 is still installed.
-
-   ```sh
-   dpkg-query -W -f='${Status} ${Version}\n' offgrid
-   ```
-
-5. Restore the snapshot from before you enabled protection. Run the same reinstall and check that it succeeds. To test a downgrade or an update, repeat the protected test with an older or newer compatible OFFGRID package and look for the same refusal.
+New OFFGRID-owned changes from version 7.4.1 onward are source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). Material already released under Apache 2.0 keeps those terms. [Licensing notice](NOTICE)

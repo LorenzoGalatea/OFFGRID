@@ -13,7 +13,7 @@ import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_VERSION = "0.1.0+protection7.4"
+PACKAGE_VERSION = "0.1.0+protection7.4.1"
 FILES = {
     'target/debug/offgrid-removal-authorize': ('usr/libexec/offgrid/offgrid-removal-authorize', 0o755),
     'packaging/polkit/it.offgrid.removal.policy': ('usr/share/polkit-1/actions/it.offgrid.removal.policy', 0o644),
@@ -42,7 +42,7 @@ FILES = {
 UNITS = ('session-perimissions.service', 'offgrid-lifecycle.service', 'offgrid-web-proxy.service', 'offgrid-web-proxy.socket', 'offgrid-locks.target')
 
 
-def build(destination, uid, root=ROOT):
+def build(destination, uid, root=ROOT, third_party_notices=None):
     destination, root = Path(destination), Path(root)
     if os.geteuid() == 0 or uid <= 0:
         raise ValueError('Build as an ordinary user for a non-root desktop UID')
@@ -87,6 +87,16 @@ def build(destination, uid, root=ROOT):
         manifest = tree / 'usr/libexec/offgrid/protection-files.json'
         manifest.write_text(json.dumps(files, sort_keys=True, indent=2) + '\n')
         manifest.chmod(0o644)
+        doc = tree / 'usr/share/doc/offgrid'
+        doc.mkdir(parents=True)
+        for source, name in (('LICENSE', 'LICENSE'), ('LICENSE-APACHE-2.0', 'LICENSE-APACHE-2.0'), ('NOTICE', 'copyright')):
+            output = doc / name
+            shutil.copyfile(root / source, output)
+            output.chmod(0o644)
+        if third_party_notices is not None:
+            output = doc / 'APP-LICENSES.tar.gz'
+            shutil.copyfile(third_party_notices, output)
+            output.chmod(0o644)
         control = tree / 'DEBIAN'
         control.mkdir()
         (control / 'control').write_text(f'Package: offgrid\nVersion: {PACKAGE_VERSION}\nArchitecture: amd64\nMaintainer: OFFGRID local build <offgrid@localhost>\nDepends: python3, systemd (>= 249), polkitd | policykit-1, pkexec | policykit-1, libgtk-3-0t64 | libgtk-3-0, libwebkit2gtk-4.1-0, libayatana-appindicator3-1\nPre-Depends: python3\nDescription: OFFGRID voluntary limits and protected removal\n System component with optional delayed removal configured in Settings.\n')

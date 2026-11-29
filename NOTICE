@@ -1,0 +1,10 @@
+OFFGRID licensing
+
+New OFFGRID-owned changes from version 7.4.1 onward are offered
+under the PolyForm Noncommercial License 1.0.0. See LICENSE.
+
+OFFGRID material previously distributed under Apache License 2.0
+remains available under those terms. See LICENSE-APACHE-2.0.
+
+Third-party libraries, assets, and data retain their own licenses
+and notices. The bundled blocklist carries its license in data/LICENSE.

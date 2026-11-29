@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble an offline Ubuntu VM kit. No host installs, services, VM or private data."""
+"""Assemble an Ubuntu Desktop installer without installing it."""
 import argparse
 import gzip
 import hashlib
@@ -26,7 +26,7 @@ def source_archive(root, output):
     excluded={'target','node_modules','dist','__pycache__','gen','coverage'}
     files=[]
     for name in ('Cargo.toml','Cargo.lock','rust-toolchain.toml','README.md','LICENSE',
-                 'docs/vm-kit.md','qa/vm-kit-acceptance.md'):
+                 'LICENSE-APACHE-2.0','NOTICE','docs/vm-kit.md','qa/vm-kit-acceptance.md'):
         files.append(root/name)
     # These QA sources are referenced by Rust include_str! in the bundled examples.
     for name in ('qa/desktop-smoke.js','qa/removal-ui-smoke.js','qa/run-desktop-smoke.sh'):
@@ -71,13 +71,13 @@ def license_archive(root, output):
     return len(members)
 
 
-def build(destination, profiles_root):
+def build(destination, profiles_root=None):
     destination=Path(destination).absolute()
     if os.geteuid()==0 or destination.exists() or destination.is_symlink():
         raise ValueError('Build as regular user in a new review directory')
     profile_definitions=json.loads((ROOT/'packaging/vm-platforms.json').read_text())
     catalogs={}
-    for release in profile_definitions:
+    for release in profile_definitions if profiles_root is not None else ():
         base=Path(profiles_root)/release
         records=json.loads((base/'dependencies.json').read_text())
         proof=base/'index-verification.json'
@@ -90,7 +90,9 @@ def build(destination, profiles_root):
         catalogs[release]=records
     destination.mkdir(parents=True,mode=0o700)
     package_builder=load('vm_offgrid_package',ROOT/'packaging/build-protected-deb.py')
-    package_plan=package_builder.build(destination/'package-review',os.getuid())
+    notices = destination / 'APP-LICENSES.tar.gz'
+    license_count = license_archive(ROOT, notices)
+    package_plan=package_builder.build(destination/'package-review',os.getuid(),third_party_notices=notices)
     app=destination/'app';app.mkdir()
     shutil.copyfile(package_plan['package'],app/Path(package_plan['package']).name)
     shutil.rmtree(destination/'package-review')
@@ -108,6 +110,9 @@ def build(destination, profiles_root):
         '.tools/adult-list/adult-domains.txt':'data/adult-domains.txt',
         '.tools/adult-list/LICENSE':'data/LICENSE',
         '.tools/adult-list/source.json':'data/source.json',
+        'LICENSE':'LICENSE',
+        'LICENSE-APACHE-2.0':'LICENSE-APACHE-2.0',
+        'NOTICE':'NOTICE',
         'docs/vm-kit.md':'README.md',
         'qa/vm-kit-acceptance.md':'ACCEPTANCE.md',
     }
@@ -125,7 +130,7 @@ def build(destination, profiles_root):
     # Old entry point remains usable, but all instructions and prompts are English.
     shutil.copyfile(destination/'install.sh',destination/'installa.sh')
     (destination/'installa.sh').chmod(0o755)
-    platforms={}
+    platforms = dict(profile_definitions)
     for release,records in catalogs.items():
         base=Path(profiles_root)/release
         repo=destination/'repo'/release;repo.mkdir(parents=True)
@@ -146,13 +151,14 @@ def build(destination, profiles_root):
         (provenance/'dependencies.json').write_text(json.dumps(records,indent=2)+'\n')
         platforms[release]=dict(profile_definitions[release],repo='repo/'+release,dependencies=[r['package'] for r in records])
     source_archive(ROOT,destination/'APP-SOURCE.tar.gz')
-    license_count=license_archive(ROOT,destination/'APP-LICENSES.tar.gz')
     hashes={str(p.relative_to(destination)):hashlib.sha256(p.read_bytes()).hexdigest() for p in sorted(destination.rglob('*')) if p.is_file()}
-    manifest=dict(format_version=2,target='ubuntu-multi-amd64',app_name='OFFGRID',
+    online = profiles_root is None
+    manifest=dict(format_version=3 if online else 2,
+                  target='ubuntu-desktop-amd64' if online else 'ubuntu-multi-amd64',app_name='OFFGRID',
                   app_package='app/'+Path(package_plan['package']).name,
                   platforms=platforms,installer_language='en',sha256=hashes,
                   host_installation_performed=False,vm_installation_tested=False,
-                  runtime_resolved_with_empty_dpkg_status=True,
+                  runtime_resolved_with_empty_dpkg_status=not online,
                   timer_preconfigured=False,protection_default='off',activation_location='Settings',dependency_policy='preserve_installed',personal_state_included=False,
                   bundled_build_cache_license_notices=license_count)
     (destination/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
@@ -172,6 +178,9 @@ def build(destination, profiles_root):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument('destination',type=Path);p.add_argument('--profiles-root',type=Path,required=True)
+    p.add_argument('destination',type=Path)
+    profile = p.add_mutually_exclusive_group(required=True)
+    profile.add_argument('--profiles-root',type=Path,help='bundle verified offline Ubuntu dependencies')
+    profile.add_argument('--online',action='store_true',help='fetch dependencies from Ubuntu during setup')
     a=p.parse_args()
     print(json.dumps(build(a.destination,a.profiles_root),indent=2))
