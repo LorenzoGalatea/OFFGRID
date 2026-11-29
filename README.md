@@ -6,10 +6,9 @@
 
 OFFGRID is an app and website blocker built for Ubuntu Desktop. Use it to spend less time on social media, block adult or gambling sites, and keep distracting apps out of the way while you work.
 
-OFFGRID is built for quick, everyday use. A local Rust service enforces your rules in the background, even when you close the window. Set daily app limits, schedule an evening break, and use Workstation to keep only the apps you need for a task. You can also filter websites and lock an encrypted password vault.
+OFFGRID is built for quick, everyday use. A local Rust service enforces your rules: Set daily app limits, schedule an evening break, and use Workstation to keep only the apps you need for a task. You can also filter websites and lock an encrypted password vault.
 
-Cold Turkey's desktop blocker targets Windows and macOS, AppBlock focuses on phones and browsers, and DigitalZen also supports Ubuntu. OFFGRID pairs a timed password vault with an optional Ubuntu package guard. That guard makes it harder to get around your limits through ordinary uninstall commands, updates, or even a same-version reinstall. [Cold Turkey](https://getcoldturkey.com/download/) · [AppBlock](https://appblock.app/) · [DigitalZen](https://www.digitalzen.app/platforms/)
-
+Most app blockers and screen time management tools are easy to bypass, resource-heavy, and lack essential features. OFFGRID, on the other hand, is fast, lightweight and offers a comprehensive set of features. It includes a timer that delays the removal of restrictions, uninstall protection, and limits designed to be difficult to bypass.
 **The timer gives an impulse time to pass.** When you want to lift an active block, request an unlock and wait for the delay you chose. The rule stays active until you go back and confirm, even after the countdown ends. This gives you a chance to change your mind before the block is lifted.
 
 ## Install
