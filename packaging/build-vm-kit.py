@@ -25,7 +25,8 @@ def source_archive(root, output):
     trees=('backend','frontend','linux','packaging')
     excluded={'target','node_modules','dist','__pycache__','gen','coverage'}
     files=[]
-    for name in ('Cargo.toml','Cargo.lock','rust-toolchain.toml'):
+    for name in ('Cargo.toml','Cargo.lock','rust-toolchain.toml','README.md','LICENSE',
+                 'docs/vm-kit.md','qa/vm-kit-acceptance.md'):
         files.append(root/name)
     # These QA sources are referenced by Rust include_str! in the bundled examples.
     for name in ('qa/desktop-smoke.js','qa/removal-ui-smoke.js','qa/run-desktop-smoke.sh'):
@@ -35,7 +36,7 @@ def source_archive(root, output):
             dirs[:]=sorted(d for d in dirs if d not in excluded and not d.startswith('.'))
             for name in names:
                 path=Path(current)/name
-                if path.is_symlink() or name.startswith('.') or path.suffix in ('.log','.pyc','.tmp','.db','.sqlite','.pem','.key'):
+                if path.is_symlink() or name.startswith('.') or path.suffix in ('.log','.pyc','.tmp','.db','.sqlite','.pem','.key','.tsbuildinfo'):
                     continue
                 files.append(path)
     with output.open('xb') as raw, gzip.GzipFile(fileobj=raw,mode='wb',mtime=0,filename='') as zipped, tarfile.open(fileobj=zipped,mode='w') as archive:
@@ -107,9 +108,8 @@ def build(destination, profiles_root):
         '.tools/adult-list/adult-domains.txt':'data/adult-domains.txt',
         '.tools/adult-list/LICENSE':'data/LICENSE',
         '.tools/adult-list/source.json':'data/source.json',
-        'docs/guida-kit-vm.md':'README.md',
-        'docs/guida-kit-vm.html':'README.html',
-        'qa/kit-vm-accettazione.md':'ACCEPTANCE.md',
+        'docs/vm-kit.md':'README.md',
+        'qa/vm-kit-acceptance.md':'ACCEPTANCE.md',
     }
     for source,target in copies.items():
         incoming=ROOT/source
@@ -117,6 +117,10 @@ def build(destination, profiles_root):
         output=destination/target;output.parent.mkdir(parents=True,exist_ok=True)
         shutil.copyfile(incoming,output)
         output.chmod(0o755 if target.endswith('.sh') or target=='tools/offgrid-initial-state' else 0o644)
+    guide = load('vm_guide', ROOT / 'packaging/render-vm-guide.py')
+    (destination / 'README.html').write_text(
+        guide.render((destination / 'README.md').read_text()), encoding='utf-8'
+    )
     subprocess.run(['/usr/bin/strip','--strip-debug',str(destination/'tools/offgrid-initial-state')],check=True)
     # Old entry point remains usable, but all instructions and prompts are English.
     shutil.copyfile(destination/'install.sh',destination/'installa.sh')

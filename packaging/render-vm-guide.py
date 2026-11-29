@@ -41,4 +41,6 @@ def render(text):
 
 if __name__=='__main__':
     root=Path(__file__).resolve().parents[1]
-    (root/'docs/guida-kit-vm.html').write_text(render((root/'docs/guida-kit-vm.md').read_text()))
+    (root/'docs/vm-kit.html').write_text(
+        render((root/'docs/vm-kit.md').read_text(encoding='utf-8')), encoding='utf-8'
+    )
