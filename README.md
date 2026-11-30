@@ -80,10 +80,6 @@ If your release includes a GNOME observer update, follow the extension steps in 
 
 OFFGRID is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE). [Licensing notice](NOTICE)
 
-## Release downloads
-
-Run **Release download counts** from the Actions tab and open the run summary to see the download count for each installer. The count includes repeat downloads and measures file downloads. [Release download counts](https://github.com/LorenzoGalatea/OFFGRID/actions/workflows/release-downloads.yml)
-
 ## Contributors
 
 - [LorenzoGalatea](https://github.com/LorenzoGalatea) and [OpenAI Codex](https://github.com/openai/codex)
