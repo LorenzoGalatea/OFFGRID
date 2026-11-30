@@ -1,0 +1,35 @@
+name: Release download counts
+
+"on":
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  downloads:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Summarize installer downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            jq -r '
+              (flatten | map(select(.draft == false)) | .[0]) as $release
+              | if $release == null then
+                  "No published releases."
+                else
+                  [$release.assets[] | select(.name | endswith(".tar.gz") or endswith(".deb"))] as $assets
+                  | "## Downloads for \($release.tag_name)",
+                    "",
+                    "| Installer | Downloads |",
+                    "| --- | ---: |",
+                    ($assets[] | "| \(.name) | \(.download_count) |"),
+                    "| **Total** | **\($assets | map(.download_count) | add // 0)** |",
+                    "",
+                    "GitHub counts installer file downloads. Repeat downloads count separately."
+                end
+            ' >> "$GITHUB_STEP_SUMMARY"
