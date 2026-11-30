@@ -86,5 +86,4 @@ Run **Release download counts** from the Actions tab and open the run summary to
 
 ## Contributors
 
-- Project maintainer. [LorenzoGalatea](https://github.com/LorenzoGalatea)
-- AI-assisted development, testing, and documentation. [OpenAI Codex](https://github.com/openai/codex)
+- [LorenzoGalatea](https://github.com/LorenzoGalatea) and [OpenAI Codex](https://github.com/openai/codex)
