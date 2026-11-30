@@ -45,7 +45,7 @@ sudo /usr/libexec/offgrid/removal-coordinator prepare && sudo apt remove offgrid
 
 Removal keeps your saved rules and encrypted vault for a later reinstall.
 
-### Application control degraded after a refused removal
+### Foreground tracking unavailable problem
 
 If OFFGRID reports **Foreground tracking unavailable**, foreground usage is paused. Open a terminal in the same GNOME desktop account that uses OFFGRID and run this command without `sudo`:
 
