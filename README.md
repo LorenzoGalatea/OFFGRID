@@ -13,20 +13,11 @@ Most app blockers and screen time management tools are easy to bypass, resource-
 
 ## Install
 
-OFFGRID targets Ubuntu Desktop **26.10, 26.04 LTS, 24.04 LTS, and 22.04 LTS** with GNOME on 64-bit Intel and AMD computers.
-
-For a first installation, download **OFFGRID Ubuntu Desktop** and its `.sha256` file. Verify the archive, extract it, and run the installer as the desktop user. The same installer selects the correct dependencies for each supported Ubuntu release and uses signed Ubuntu repositories, so setup needs an internet connection. [Downloads](https://github.com/LorenzoGalatea/OFFGRID/releases)
+Download the kit for your Ubuntu version. Extract the `.tar.gz` file, open a terminal in the extracted folder, and run the installer. [Downloads](https://github.com/LorenzoGalatea/OFFGRID/releases)
 
 ```sh
-sha256sum -c OFFGRID-Ubuntu-Desktop-amd64-v7.4.1.tar.gz.sha256 &&
-  tar -xzf OFFGRID-Ubuntu-Desktop-amd64-v7.4.1.tar.gz &&
-  cd OFFGRID-Ubuntu-Desktop-amd64-v7.4.1 &&
-  bash install.sh
+bash install.sh
 ```
-
-Type **INSTALL** when prompted and enter your administrator password. Sign out and back in if asked, then open **OFFGRID** from the applications menu.
-
-If OFFGRID is already installed on your computer, follow [Update or reinstall](#update-or-reinstall).
 
 ## Main features
 
@@ -53,6 +44,22 @@ sudo /usr/libexec/offgrid/removal-coordinator prepare && sudo apt remove offgrid
 ```
 
 Removal keeps your saved rules and encrypted vault for a later reinstall.
+
+### Application control degraded after a refused removal
+
+If OFFGRID reports **Foreground tracking unavailable**, foreground usage is paused. Open a terminal in the same GNOME desktop account that uses OFFGRID and run this command without `sudo`:
+
+```sh
+gnome-extensions enable offgrid-foreground@offgrid.local
+```
+
+Check that extensions are enabled in the GNOME **Extensions** app. If GNOME cannot find the observer or the warning persists, open a terminal in the extracted OFFGRID kit and run this command without `sudo`:
+
+```sh
+bash foreground/install-extension.sh --update
+```
+
+Sign out of GNOME and back in. Open OFFGRID and check for **Application control active**.
 
 ### Update or reinstall
 
