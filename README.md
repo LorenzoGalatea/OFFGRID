@@ -4,7 +4,7 @@
 
 ## What is OFFGRID?
 
-OFFGRID is an app and website blocker built for Ubuntu Desktop. Use it to spend less time on social media, block adult or gambling sites, and keep distracting apps out of the way while you work.
+OFFGRID is an app and website blocker built for Ubuntu Desktop. Use it to spend less time on social media, filter distracting websites, and keep distracting apps out of the way while you work.
 
 OFFGRID is built for quick, everyday use. A local Rust service enforces your rules: Set daily app limits, schedule an evening break, and use Workstation to keep only the apps you need for a task. You can also filter websites and lock an encrypted password vault.
 
@@ -23,7 +23,7 @@ bash install.sh
 
 - **Time & breaks** sets daily limits for selected apps and schedules an evening break. Time counts while a supported app is in the foreground. Evening Break uses verified Internet time and needs a connection after each boot.
 - **Workstation** lets you pick the apps you need and blocks other recognised apps while you work. Daily limits can still apply to allowed apps.
-- **Web filter** can block adult sites from a built-in list. Add domains for gambling, social media, or other sites you want to avoid. SafeSearch is available where supported.
+- **Web filter** lets you use a built-in blocklist or add your own domains, including social media sites. SafeSearch is available where supported.
 - **Password handler** stores credentials in an encrypted vault. Use the Linux Login keyring or a separate master passphrase. To open a locked vault, wait for its unlock timer and confirm.
 - **Settings** lets you enable **Protected installation removal** and choose a delay from one minute to 24 hours. Since 7.4, this also blocks package upgrades, reinstalls, and downgrades while protection is active.
 
