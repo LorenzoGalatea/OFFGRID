@@ -13,7 +13,9 @@ export default function DelayInput({
 }) {
   const id = useId();
   const fromValue=(minutes:number|null)=>({hours:String(Math.floor((minutes??0)/60)),minutes:String((minutes??0)%60)});
+  // Keep the text as typed so either field can be temporarily empty.
   const [parts, setParts] = useState(()=>fromValue(value));
+  // Track the last emitted value so parent updates don't reset the draft.
   const emitted=useRef(value);
   useEffect(() => {
     if(value!==emitted.current){emitted.current=value;setParts(fromValue(value));}
